@@ -1,0 +1,57 @@
+
+.header {
+  height: 72px;
+  width: 100%;
+  padding: 0 32px;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 26px;
+}
+
+.searchInput {
+  width: 280px;
+  height: 40px;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.notificationIcon {
+  font-size: 20px;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profileInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.profileName {
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profileRole {
+  color: #94a3b8;
+  font-size: 11px;
+}

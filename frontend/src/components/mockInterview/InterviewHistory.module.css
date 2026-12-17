@@ -1,0 +1,52 @@
+
+.historyCard {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 22px;
+  margin-top: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.heading h3 {
+  font-size: 17px;
+  margin-bottom: 5px;
+}
+
+.heading p {
+  font-size: 12px;
+  color: var(--gray-500);
+}
+
+.score {
+  font-weight: 700;
+  color: #3860ff;
+}
+
+.historyCard :global(.ant-table) {
+  font-size: 12px;
+}
+
+.historyCard :global(.ant-table-thead > tr > th) {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .historyCard {
+    padding: 14px;
+  }
+
+  .heading {
+    align-items: flex-start;
+  }
+}

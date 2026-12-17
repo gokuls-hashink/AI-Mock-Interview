@@ -1,0 +1,77 @@
+
+.card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.topSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.pythonIcon {
+  width: 48px;
+  height: 48px;
+  background: #eef2ff;
+  color: #3860ff;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+}
+
+.title {
+  font-size: 19px;
+  font-family: var(--font-heading);
+  font-weight: 650;
+  margin-bottom: 9px;
+}
+
+.description {
+  font-size: 13px;
+  color: var(--gray-500);
+  line-height: 1.8;
+  max-width: 650px;
+  margin-bottom: 19px;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.details span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gray-600);
+  font-size: 12px;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.level {
+  font-size: 12px;
+  color: var(--gray-500);
+}
+
+@media (max-width: 600px) {
+  .footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

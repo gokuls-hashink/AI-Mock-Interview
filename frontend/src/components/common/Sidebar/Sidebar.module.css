@@ -1,0 +1,178 @@
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+
+  width: 90px;
+  height: 100vh;
+  height: 100dvh;
+
+  background: #111027;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 10px 8px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  z-index: 1000;
+}
+
+/* LOGO */
+
+.logo {
+  width: 100%;
+  height: 68px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 10px;
+}
+
+.logoMark {
+  width: 49px;
+  height: 49px;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+
+  padding: 7px;
+  box-sizing: border-box;
+}
+
+.logoMark span {
+  display: block;
+  width: 13px;
+  background: #315bff;
+  border-radius: 2px 2px 0 0;
+}
+
+.logoMark span:nth-child(1) {
+  height: 19px;
+}
+
+.logoMark span:nth-child(2) {
+  height: 29px;
+}
+
+.logoMark span:nth-child(3) {
+  height: 39px;
+}
+
+/* MENU */
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+
+  width: 100%;
+}
+
+.navItem {
+  position: relative;
+
+  width: 74px;
+  height: 57px;
+  min-height: 57px;
+
+  padding: 5px 2px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #a4a4bd;
+
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.navIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 19px;
+  line-height: 1;
+}
+
+.navLabel {
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 13px;
+  text-align: center;
+}
+
+.navItem:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+/* ACTIVE MENU */
+
+.active {
+  background: #ffffff;
+  color: #111827;
+}
+
+.active:hover {
+  background: #ffffff;
+  color: #111827;
+}
+
+.active .navIcon {
+  color: #111827;
+}
+
+.active .navLabel {
+  color: #111827;
+  font-weight: 600;
+}
+
+/* JOB NOTIFICATION */
+
+.notificationDot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+
+  background: #f59e0b;
+}
+
+/* SCROLLBAR */
+
+.sidebar::-webkit-scrollbar {
+  width: 3px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #35334d;
+  border-radius: 5px;
+}

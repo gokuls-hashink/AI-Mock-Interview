@@ -1,0 +1,25 @@
+
+:root {
+  --primary-color: #3860ff;
+  --primary-hover: #284ce0;
+
+  --sidebar-background: #111027;
+  --sidebar-text: #aaa8c5;
+
+  --page-background: #f8fafc;
+  --card-background: #ffffff;
+
+  --text-primary: #17172b;
+  --text-secondary: #73758a;
+
+  --border-color: #e8eaf0;
+
+  --success-color: #16a36a;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+
+  --font-family: "Inter", "DM Sans", sans-serif;
+
+  --border-radius: 12px;
+  --card-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}

@@ -1,0 +1,279 @@
+
+.page {
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+.content {
+  padding: 28px 32px;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.backButton {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.backButton:hover {
+  color: #3860ff;
+}
+
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  color: #3860ff;
+  font-weight: 700;
+}
+
+.timerLabel {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.heading {
+  margin-bottom: 24px;
+}
+
+.heading h1 {
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.heading p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.interviewLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 22px;
+}
+
+.lumiPanel,
+.cameraPanel {
+  background: #ffffff;
+  border: 1px solid #e8edf4;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.lumiHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.lumiIcon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #edf2ff;
+  color: #3860ff;
+  font-size: 21px;
+}
+
+.lumiHeader h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: #172033;
+}
+
+.lumiHeader span {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.liveStatus {
+  margin-left: auto;
+  color: #16a36a !important;
+  font-weight: 600;
+}
+
+.lumiMain {
+  min-height: 390px;
+  padding: 38px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.waveCircle {
+  width: 100px;
+  height: 100px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf2ff;
+  margin-bottom: 20px;
+}
+
+.waveIcon {
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #3860ff;
+  color: #ffffff;
+  font-size: 28px;
+}
+
+.lumiMain > h2 {
+  margin: 0 0 10px;
+  color: #172033;
+  font-size: 21px;
+}
+
+.lumiMain > p {
+  max-width: 440px;
+  margin: 0 auto 28px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.questionBox {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px;
+  text-align: left;
+  background: #f8faff;
+  border: 1px solid #e1e9ff;
+  border-radius: 10px;
+}
+
+.questionLabel {
+  color: #3860ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.questionBox h3 {
+  margin: 12px 0 0;
+  color: #253047;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.lumiFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border-top: 1px solid #edf0f5;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.listeningDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a36a;
+}
+
+.cameraHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.cameraHeader h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 14px;
+}
+
+.cameraHeader span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.cameraPreview {
+  min-height: 330px;
+  margin: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #111827;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.cameraPreview > span {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.cameraPreview > .anticon {
+  font-size: 38px;
+  color: #64748b;
+}
+
+.cameraPreview p {
+  margin: 15px 0 7px;
+  font-size: 12px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 16px 22px;
+}
+
+@media (max-width: 900px) {
+  .interviewLayout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 20px 14px;
+  }
+
+  .topBar {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .timerLabel {
+    display: none;
+  }
+
+  .lumiMain {
+    padding: 28px 16px;
+  }
+}
