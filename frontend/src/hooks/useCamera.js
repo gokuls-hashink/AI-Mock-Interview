@@ -16,10 +16,9 @@ export default function useCamera() {
         throw new Error("Camera access is not supported by this browser.");
       }
 
-      // Do not request a second stream if the camera is already active.
       if (streamRef.current) {
         setIsCameraOn(true);
-        return;
+        return streamRef.current;
       }
 
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -31,6 +30,8 @@ export default function useCamera() {
 
       streamRef.current = stream;
       setIsCameraOn(true);
+
+      return stream;
     } catch (err) {
       console.error("Camera access error:", err);
 
@@ -40,10 +41,10 @@ export default function useCamera() {
       );
 
       setIsCameraOn(false);
+      return null;
     }
   }, []);
 
-  // Attach the stream after React has rendered the video element.
   useEffect(() => {
     const video = videoRef.current;
     const stream = streamRef.current;
@@ -52,9 +53,7 @@ export default function useCamera() {
       return;
     }
 
-    if (video.srcObject !== stream) {
-      video.srcObject = stream;
-    }
+    video.srcObject = stream;
 
     video.play().catch((err) => {
       console.error("Camera preview playback error:", err);
@@ -77,7 +76,6 @@ export default function useCamera() {
     setError("");
   }, []);
 
-  // Release the camera when the component unmounts.
   useEffect(() => {
     return () => {
       streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -95,6 +93,7 @@ export default function useCamera() {
 
   return {
     videoRef,
+    streamRef,
     isCameraOn,
     error,
     startCamera,

@@ -1,3 +1,4 @@
+
 const { DataTypes } = require("sequelize");
 const { sequelize } = require("../config/database");
 
@@ -49,6 +50,25 @@ const InterviewSession = sequelize.define(
       type: DataTypes.DATE,
       allowNull: true,
       field: "completed_at",
+    },
+
+    // Interview recording metadata
+    recordingPath: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      field: "recording_path",
+    },
+
+    recordingMimeType: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      field: "recording_mime_type",
+    },
+
+    recordingSize: {
+      type: DataTypes.BIGINT,
+      allowNull: true,
+      field: "recording_size",
     },
   },
   {

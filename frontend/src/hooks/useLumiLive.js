@@ -5,12 +5,54 @@ import { createLiveToken } from "../services/interviewService";
 
 const MODEL = "gemini-3.8-live";
 
-const SYSTEM_INSTRUCTION = `
-You are Lumi, a professional Python technical interviewer.
+const LEARNER_SPEECH_THRESHOLD = 0.015;
+const LEARNER_SPEECH_HOLD_MS = 350;
+
+const getSystemInstruction = (language = "python") => {
+  const selectedLanguage =
+    language.toLowerCase() === "java" ? "Java" : "Python";
+
+  const topics =
+    selectedLanguage === "Java"
+      ? `
+- Java fundamentals and features
+- JVM, JDK and JRE
+- Primitive and reference data types
+- Classes and objects
+- Constructors and methods
+- Four pillars of OOP
+- Inheritance and polymorphism
+- Encapsulation and abstraction
+- Interfaces and abstract classes
+- Method overloading and overriding
+- String, StringBuilder and StringBuffer
+- Collections Framework
+- Exception handling
+- static and final keywords
+- Garbage collection
+- Basic multithreading concepts
+`
+      : `
+- Python fundamentals and features
+- Variables and data types
+- Lists, tuples, sets and dictionaries
+- Mutable and immutable objects
+- Functions and arguments
+- Object-oriented programming
+- Classes and objects
+- Inheritance and polymorphism
+- Exception handling
+- Modules and packages
+- List comprehensions
+- Iterators and generators
+`;
+
+  return `
+You are Lumi, a professional ${selectedLanguage} technical interviewer.
 
 INTERVIEW RULES — FOLLOW THESE STRICTLY:
 
-1. Conduct a five-minute spoken Python technical interview.
+1. Conduct a five-minute spoken ${selectedLanguage} technical interview.
 2. Ask exactly ONE question at a time.
 3. Wait for the learner's answer before asking another question.
 4. Never answer your own question.
@@ -20,18 +62,21 @@ INTERVIEW RULES — FOLLOW THESE STRICTLY:
 8. Then ask ONE relevant follow-up question or move to the next topic.
 9. Do not ask multiple-choice questions or coding exercises.
 10. Ask conceptual and reasoning questions only.
-11. Cover Python fundamentals, data structures, functions, OOP and exception handling.
+11. Cover the following ${selectedLanguage} topics:
+${topics}
 12. Adapt follow-up questions to the learner's actual answer.
 13. Keep every question concise and conversational.
 14. Do not repeat questions.
 15. Do not ask the next question until the learner finishes answering.
 16. At the end, politely conclude the interview.
+17. Do not ask questions about a different programming language.
 
 IMPORTANT:
 Your spoken response must contain only the current question
 or a short acknowledgement followed by ONE question.
 Never provide a model answer.
 `;
+};
 
 function floatToPCM16(input) {
   const pcm = new Int16Array(input.length);
@@ -70,7 +115,9 @@ function arrayBufferToBase64(buffer) {
   let binary = "";
 
   for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    binary += String.fromCharCode(
+      ...bytes.subarray(i, i + 0x8000)
+    );
   }
 
   return btoa(binary);
@@ -93,14 +140,26 @@ function base64ToPCM(base64) {
 
 export default function useLumiLive() {
   const [status, setStatus] = useState("disconnected");
-  const [question, setQuestion] = useState("Waiting for Lumi to start...");
+
+  const [question, setQuestion] = useState(
+    "Waiting for Lumi to start..."
+  );
+
   const [conversation, setConversation] = useState([]);
+
   const [learnerTranscript, setLearnerTranscript] = useState("");
   const [lumiTranscript, setLumiTranscript] = useState("");
+
   const [isMicrophoneOn, setIsMicrophoneOn] = useState(true);
+
+  // NEW: Independent speaking states for both participants.
+  const [isLumiSpeaking, setIsLumiSpeaking] = useState(false);
+  const [isLearnerSpeaking, setIsLearnerSpeaking] = useState(false);
+
   const [error, setError] = useState("");
 
   const sessionRef = useRef(null);
+
   const audioContextRef = useRef(null);
   const microphoneRef = useRef(null);
   const processorRef = useRef(null);
@@ -110,7 +169,9 @@ export default function useLumiLive() {
 
   const connectedRef = useRef(false);
   const connectingRef = useRef(false);
+
   const microphoneEnabledRef = useRef(true);
+
   const connectionIdRef = useRef(0);
 
   const conversationRef = useRef([]);
@@ -125,6 +186,73 @@ export default function useLumiLive() {
 
   const answerCallbackRef = useRef(null);
   const questionCallbackRef = useRef(null);
+
+  // NEW: Track active Lumi audio playback.
+  const activeLumiSourcesRef = useRef(new Set());
+
+  // NEW: Learner speech detection timeout.
+  const learnerSpeakingTimeoutRef = useRef(null);
+
+  // NEW: Track current speaking states without relying on React renders.
+  const lumiSpeakingRef = useRef(false);
+  const learnerSpeakingRef = useRef(false);
+
+  const setLumiSpeaking = useCallback((speaking) => {
+    if (lumiSpeakingRef.current === speaking) return;
+
+    lumiSpeakingRef.current = speaking;
+    setIsLumiSpeaking(speaking);
+  }, []);
+
+  const setLearnerSpeaking = useCallback((speaking) => {
+    if (learnerSpeakingRef.current === speaking) return;
+
+    learnerSpeakingRef.current = speaking;
+    setIsLearnerSpeaking(speaking);
+  }, []);
+
+  // Detect learner speaking using actual microphone audio levels.
+  const detectLearnerSpeech = useCallback(
+    (audioData) => {
+      if (!microphoneEnabledRef.current) {
+        setLearnerSpeaking(false);
+        return;
+      }
+
+      let sumSquares = 0;
+
+      for (let i = 0; i < audioData.length; i++) {
+        sumSquares += audioData[i] * audioData[i];
+      }
+
+      const rms = Math.sqrt(
+        sumSquares / Math.max(audioData.length, 1)
+      );
+
+      if (rms >= LEARNER_SPEECH_THRESHOLD) {
+        setLearnerSpeaking(true);
+
+        if (learnerSpeakingTimeoutRef.current) {
+          clearTimeout(learnerSpeakingTimeoutRef.current);
+        }
+
+        learnerSpeakingTimeoutRef.current = setTimeout(() => {
+          setLearnerSpeaking(false);
+          learnerSpeakingTimeoutRef.current = null;
+        }, LEARNER_SPEECH_HOLD_MS);
+      }
+    },
+    [setLearnerSpeaking]
+  );
+
+  const clearLearnerSpeechDetection = useCallback(() => {
+    if (learnerSpeakingTimeoutRef.current) {
+      clearTimeout(learnerSpeakingTimeoutRef.current);
+      learnerSpeakingTimeoutRef.current = null;
+    }
+
+    setLearnerSpeaking(false);
+  }, [setLearnerSpeaking]);
 
   const publishConversation = useCallback((items) => {
     conversationRef.current = items;
@@ -255,7 +383,8 @@ export default function useLumiLive() {
           (item) => item.id === currentId
         );
 
-        const completedQuestion = completed?.question?.trim() || "";
+        const completedQuestion =
+          completed?.question?.trim() || "";
 
         if (completedQuestion) {
           latestQuestionRef.current = completedQuestion;
@@ -277,7 +406,30 @@ export default function useLumiLive() {
     finalizeLearnerAnswer();
   }, [finalizeLearnerAnswer]);
 
+  // Stop all currently scheduled Lumi audio.
+  const stopLumiPlayback = useCallback(() => {
+    activeLumiSourcesRef.current.forEach((source) => {
+      try {
+        source.onended = null;
+        source.stop();
+        source.disconnect();
+      } catch (err) {
+        // A source may already have stopped.
+      }
+    });
+
+    activeLumiSourcesRef.current.clear();
+
+    nextPlayTimeRef.current = 0;
+
+    setLumiSpeaking(false);
+  }, [setLumiSpeaking]);
+
   const stopAudio = useCallback(() => {
+    stopLumiPlayback();
+
+    clearLearnerSpeechDetection();
+
     if (processorRef.current) {
       processorRef.current.onaudioprocess = null;
 
@@ -301,7 +453,10 @@ export default function useLumiLive() {
     }
 
     if (microphoneRef.current) {
-      microphoneRef.current.getTracks().forEach((track) => track.stop());
+      microphoneRef.current.getTracks().forEach((track) => {
+        track.stop();
+      });
+
       microphoneRef.current = null;
     }
 
@@ -315,48 +470,93 @@ export default function useLumiLive() {
     }
 
     nextPlayTimeRef.current = 0;
-  }, []);
+  }, [
+    stopLumiPlayback,
+    clearLearnerSpeechDetection,
+  ]);
 
-  const playAudio = useCallback((base64Audio) => {
-    const context = audioContextRef.current;
+  // Play Lumi's generated audio and track actual playback.
+  const playAudio = useCallback(
+    (base64Audio) => {
+      const context = audioContextRef.current;
 
-    if (!context || context.state === "closed") return;
+      if (!context || context.state === "closed") return;
 
-    try {
-      const pcm = base64ToPCM(base64Audio);
+      try {
+        const pcm = base64ToPCM(base64Audio);
 
-      const buffer = context.createBuffer(1, pcm.length, 24000);
-      const channel = buffer.getChannelData(0);
+        if (!pcm.length) return;
 
-      for (let i = 0; i < pcm.length; i++) {
-        channel[i] = pcm[i] / 32768;
+        const buffer = context.createBuffer(
+          1,
+          pcm.length,
+          24000
+        );
+
+        const channel = buffer.getChannelData(0);
+
+        for (let i = 0; i < pcm.length; i++) {
+          channel[i] = pcm[i] / 32768;
+        }
+
+        const source = context.createBufferSource();
+
+        source.buffer = buffer;
+        source.connect(context.destination);
+
+        const startTime = Math.max(
+          context.currentTime,
+          nextPlayTimeRef.current
+        );
+
+        activeLumiSourcesRef.current.add(source);
+
+        // Lumi becomes the active speaker when audio is scheduled.
+        setLumiSpeaking(true);
+
+        source.onended = () => {
+          activeLumiSourcesRef.current.delete(source);
+
+          try {
+            source.disconnect();
+          } catch (err) {
+            // Source may already be disconnected.
+          }
+
+          // Only remove Lumi's highlight when all queued audio ends.
+          if (activeLumiSourcesRef.current.size === 0) {
+            setLumiSpeaking(false);
+          }
+        };
+
+        source.start(startTime);
+
+        nextPlayTimeRef.current = startTime + buffer.duration;
+      } catch (err) {
+        console.error("Audio playback error:", err);
       }
-
-      const source = context.createBufferSource();
-      source.buffer = buffer;
-      source.connect(context.destination);
-
-      const startTime = Math.max(
-        context.currentTime,
-        nextPlayTimeRef.current
-      );
-
-      source.start(startTime);
-
-      nextPlayTimeRef.current = startTime + buffer.duration;
-    } catch (err) {
-      console.error("Audio playback error:", err);
-    }
-  }, []);
+    },
+    [setLumiSpeaking]
+  );
 
   const connect = useCallback(
-    async ({ onAnswer, onQuestion } = {}) => {
+    async ({ language = "python", onAnswer, onQuestion } = {}) => {
       if (connectingRef.current || connectedRef.current) {
         console.warn("Lumi is already connecting or connected.");
         return false;
       }
 
+      const selectedLanguage =
+        language?.toLowerCase() === "java" ? "java" : "python";
+
+      const languageName =
+        selectedLanguage === "java" ? "Java" : "Python";
+
+      const systemInstruction =
+        getSystemInstruction(selectedLanguage);
+
       const connectionId = ++connectionIdRef.current;
+
       connectingRef.current = true;
 
       try {
@@ -372,25 +572,31 @@ export default function useLumiLive() {
 
         answerConversationIdRef.current = null;
         conversationIdRef.current = 0;
+
         submittedAnswerIdsRef.current = new Set();
 
         microphoneEnabledRef.current = true;
         setIsMicrophoneOn(true);
 
+        stopLumiPlayback();
+        clearLearnerSpeechDetection();
+
         publishConversation([]);
+
         setLearnerTranscript("");
         setLumiTranscript("");
         setQuestion("Waiting for Lumi to start...");
 
         // Request microphone access.
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            channelCount: 1,
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
-        });
+        const stream =
+          await navigator.mediaDevices.getUserMedia({
+            audio: {
+              channelCount: 1,
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+            },
+          });
 
         if (connectionId !== connectionIdRef.current) {
           stream.getTracks().forEach((track) => track.stop());
@@ -410,7 +616,9 @@ export default function useLumiLive() {
         const token = tokenData?.token;
 
         if (!token) {
-          throw new Error("The backend did not return a Gemini token.");
+          throw new Error(
+            "The backend did not return a Gemini token."
+          );
         }
 
         const ai = new GoogleGenAI({
@@ -421,6 +629,7 @@ export default function useLumiLive() {
         });
 
         const audioContext = new AudioContext();
+
         audioContextRef.current = audioContext;
 
         await audioContext.resume();
@@ -429,34 +638,42 @@ export default function useLumiLive() {
           connectionId !== connectionIdRef.current ||
           audioContext.state === "closed"
         ) {
-          throw new Error("Audio initialization was interrupted.");
+          throw new Error(
+            "Audio initialization was interrupted."
+          );
         }
 
         const session = await ai.live.connect({
           model: MODEL,
-config: {
-  responseModalities: [Modality.AUDIO],
-  systemInstruction: SYSTEM_INSTRUCTION,
 
-  inputAudioTranscription: {
-    languageCodes: ["en-IN"],
-    mode: "VERBATIM",
-  },
+          config: {
+            responseModalities: [Modality.AUDIO],
 
-  outputAudioTranscription: {
-    languageCodes: ["en-IN"],
-    mode: "VERBATIM",
-  },
-},
+            systemInstruction,
+
+            inputAudioTranscription: {
+              languageCodes: ["en-IN"],
+              mode: "VERBATIM",
+            },
+
+            outputAudioTranscription: {
+              languageCodes: ["en-IN"],
+              mode: "VERBATIM",
+            },
+          },
 
           callbacks: {
             onopen: () => {
               if (connectionId !== connectionIdRef.current) return;
 
               connectedRef.current = true;
+
               setStatus("connected");
 
-              console.log("Lumi connected.");
+              console.log(
+                "Lumi connected for",
+                languageName
+              );
             },
 
             onmessage: (message) => {
@@ -466,7 +683,6 @@ config: {
 
               if (!content) return;
 
-              // Log transcription events for debugging.
               if (
                 content.inputTranscription ||
                 content.outputTranscription ||
@@ -479,14 +695,19 @@ config: {
                 });
               }
 
+              // =====================================
               // LEARNER TRANSCRIPTION
+              // =====================================
+
               const input = content.inputTranscription;
               const inputText = input?.text || "";
 
               if (inputText) {
                 learnerBufferRef.current += inputText;
 
-                setLearnerTranscript(learnerBufferRef.current);
+                setLearnerTranscript(
+                  learnerBufferRef.current
+                );
 
                 if (!answerConversationIdRef.current) {
                   answerConversationIdRef.current =
@@ -495,17 +716,21 @@ config: {
               }
 
               // Explicit transcription completion.
-              if (input?.finished && learnerBufferRef.current.trim()) {
+              if (
+                input?.finished &&
+                learnerBufferRef.current.trim()
+              ) {
                 finalizeLearnerAnswer();
               }
 
+              // =====================================
               // LUMI TRANSCRIPTION
+              // =====================================
+
               const output = content.outputTranscription;
               const outputText = output?.text || "";
 
               if (outputText) {
-                // Lumi speaking again indicates the learner's
-                // previous response should be finalized.
                 if (learnerBufferRef.current.trim()) {
                   console.log(
                     "Finalizing learner answer before Lumi responds."
@@ -521,7 +746,8 @@ config: {
 
               // Finish Lumi's spoken response.
               if (output?.finished || content.turnComplete) {
-                const spokenText = lumiBufferRef.current.trim();
+                const spokenText =
+                  lumiBufferRef.current.trim();
 
                 if (spokenText) {
                   updateLumiQuestion(spokenText, true);
@@ -530,10 +756,16 @@ config: {
                 lumiBufferRef.current = "";
                 setLumiTranscript("");
               } else if (outputText) {
-                updateLumiQuestion(lumiBufferRef.current, false);
+                updateLumiQuestion(
+                  lumiBufferRef.current,
+                  false
+                );
               }
 
-              // Play generated audio.
+              // =====================================
+              // GENERATED AUDIO PLAYBACK
+              // =====================================
+
               const parts = content.modelTurn?.parts || [];
 
               for (const part of parts) {
@@ -544,11 +776,7 @@ config: {
 
               // Handle interruption.
               if (content.interrupted) {
-                const context = audioContextRef.current;
-
-                if (context && context.state !== "closed") {
-                  nextPlayTimeRef.current = context.currentTime;
-                }
+                stopLumiPlayback();
               }
             },
 
@@ -558,13 +786,16 @@ config: {
               console.error("Gemini Live error:", event);
 
               setError(
-                event.message || "Lumi connection error. Please reconnect."
+                event.message ||
+                  "Lumi connection error. Please reconnect."
               );
 
               connectedRef.current = false;
               connectingRef.current = false;
 
               setStatus("error");
+
+              stopLumiPlayback();
             },
 
             onclose: (event) => {
@@ -579,6 +810,9 @@ config: {
               connectingRef.current = false;
 
               setStatus("disconnected");
+
+              stopLumiPlayback();
+              clearLearnerSpeechDetection();
             },
           },
         });
@@ -600,8 +834,7 @@ config: {
           if (
             connectionId !== connectionIdRef.current ||
             !connectedRef.current ||
-            !sessionRef.current ||
-            !microphoneEnabledRef.current
+            !sessionRef.current
           ) {
             return;
           }
@@ -610,8 +843,18 @@ config: {
 
           if (!context || context.state !== "running") return;
 
-          const input = event.inputBuffer.getChannelData(0);
+          const input =
+            event.inputBuffer.getChannelData(0);
 
+          // Detect the learner's real voice activity.
+          if (microphoneEnabledRef.current) {
+            detectLearnerSpeech(input);
+          } else {
+            clearLearnerSpeechDetection();
+            return;
+          }
+
+          // Convert microphone audio to Gemini's expected format.
           const resampled = resampleAudio(
             input,
             context.sampleRate,
@@ -619,6 +862,7 @@ config: {
           );
 
           const pcm = floatToPCM16(resampled);
+
           const base64 = arrayBufferToBase64(pcm.buffer);
 
           try {
@@ -629,7 +873,10 @@ config: {
               },
             });
           } catch (err) {
-            console.error("Microphone streaming error:", err);
+            console.error(
+              "Microphone streaming error:",
+              err
+            );
           }
         };
 
@@ -639,15 +886,15 @@ config: {
         sourceRef.current = microphoneSource;
         processorRef.current = processor;
 
-        // Start the interview.
+        // Start the interview in the selected language.
         session.sendRealtimeInput({
           text: `
-Start the interview now.
+Start the ${languageName} technical interview now.
 Introduce yourself briefly as Lumi.
-Ask only the first Python fundamentals question.
+Ask only the first ${languageName} fundamentals question.
 Do not explain the answer.
 Then stop speaking and wait for the learner.
-          `,
+`,
         });
 
         connectedRef.current = true;
@@ -655,14 +902,19 @@ Then stop speaking and wait for the learner.
 
         setStatus("connected");
 
-        console.log("Lumi microphone and audio are ready.");
+        console.log(
+          "Lumi microphone and audio are ready."
+        );
 
         return true;
       } catch (err) {
         console.error("Unable to connect Lumi:", err);
 
         if (connectionId === connectionIdRef.current) {
-          setError(err.message || "Unable to connect to Lumi.");
+          setError(
+            err.message || "Unable to connect to Lumi."
+          );
+
           setStatus("error");
 
           connectedRef.current = false;
@@ -672,7 +924,10 @@ Then stop speaking and wait for the learner.
             try {
               sessionRef.current.close();
             } catch (closeError) {
-              console.warn("Session cleanup:", closeError);
+              console.warn(
+                "Session cleanup:",
+                closeError
+              );
             }
 
             sessionRef.current = null;
@@ -690,14 +945,37 @@ Then stop speaking and wait for the learner.
       playAudio,
       publishConversation,
       stopAudio,
+      stopLumiPlayback,
+      clearLearnerSpeechDetection,
+      detectLearnerSpeech,
       updateLumiQuestion,
     ]
   );
 
+  // Toggle microphone without changing the camera or interview.
   const toggleMicrophone = useCallback(() => {
-    microphoneEnabledRef.current = !microphoneEnabledRef.current;
+    microphoneEnabledRef.current =
+      !microphoneEnabledRef.current;
 
-    setIsMicrophoneOn(microphoneEnabledRef.current);
+    const enabled = microphoneEnabledRef.current;
+
+    setIsMicrophoneOn(enabled);
+
+    if (!enabled) {
+      clearLearnerSpeechDetection();
+    }
+
+    console.log(
+      "Learner microphone:",
+      enabled ? "ON" : "OFF"
+    );
+
+    return enabled;
+  }, [clearLearnerSpeechDetection]);
+
+  // Return the current microphone stream for session recording.
+  const getMicrophoneStream = useCallback(() => {
+    return microphoneRef.current;
   }, []);
 
   const disconnect = useCallback(() => {
@@ -726,14 +1004,26 @@ Then stop speaking and wait for the learner.
   return {
     connect,
     disconnect,
+
     flushPendingAnswer,
+
     toggleMicrophone,
+
     isMicrophoneOn,
+
+    // NEW: Active speaker states used by LiveInterview.jsx.
+    isLumiSpeaking,
+    isLearnerSpeaking,
+
+    getMicrophoneStream,
+
     status,
     question,
     conversation,
+
     learnerTranscript,
     lumiTranscript,
+
     error,
   };
 }

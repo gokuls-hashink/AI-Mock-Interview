@@ -1,4 +1,6 @@
 
+/* Main Layout */
+
 .layout {
   display: flex;
   width: 100%;
@@ -18,10 +20,20 @@
 
 .content {
   width: 100%;
-  max-width: 1450px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 24px 34px 32px;
+  padding: 22px 28px 30px;
   box-sizing: border-box;
+}
+
+.loadingState {
+  padding: 60px;
+  text-align: center;
+}
+
+.loadingState p {
+  margin-top: 14px;
+  color: #64748b;
 }
 
 .backLink {
@@ -29,7 +41,7 @@
   align-items: center;
   gap: 9px;
   padding: 0;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
   border: none;
   background: transparent;
   color: #64748b;
@@ -42,17 +54,64 @@
   color: #3860ff;
 }
 
-/* Summary banner */
+.errorCard {
+  padding: 28px;
+  margin-top: 20px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.errorCard h2 {
+  margin: 0 0 12px;
+  color: #172033;
+}
+
+.errorCard p {
+  margin-bottom: 18px;
+  color: #64748b;
+}
+
+/* Two Column Results Layout */
+
+.resultsLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(350px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.evaluationPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+}
+
+.sessionPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  min-width: 0;
+  position: sticky;
+  top: 20px;
+}
+
+/* Evaluation Summary */
 
 .summaryBanner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 28px;
-  min-height: 185px;
-  padding: 28px 30px;
+  gap: 20px;
+  min-height: 170px;
+  padding: 23px 24px;
   border-radius: 13px;
-  background: linear-gradient(110deg, #f0f6ff 0%, #e1e8ff 100%);
+  background: linear-gradient(
+    110deg,
+    #f0f6ff 0%,
+    #e1e8ff 100%
+  );
   box-sizing: border-box;
 }
 
@@ -63,47 +122,42 @@
 
 .eyebrow {
   display: block;
-  margin-bottom: 11px;
+  margin-bottom: 9px;
   color: #3158a5;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.55px;
 }
 
 .summaryContent h1 {
-  margin: 0 0 10px;
+  margin: 0 0 9px;
   color: #111827;
-  font-size: 27px;
+  font-size: 23px;
   font-weight: 700;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .summaryDescription {
   max-width: 650px;
   margin: 0;
   color: #64748b;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.summaryContent > p:not(.summaryDescription) {
-  color: #64748b;
   font-size: 13px;
-  overflow-wrap: anywhere;
+  line-height: 1.6;
 }
 
 .summaryActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 11px;
-  margin-top: 17px;
+  gap: 9px;
+  margin-top: 15px;
 }
 
 .summaryActions :global(.ant-btn) {
-  height: 38px;
-  padding: 0 16px;
+  height: 35px;
+  padding: 0 13px;
   border-radius: 7px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -117,10 +171,10 @@
 }
 
 .overallScoreCard {
-  width: 175px;
-  min-width: 175px;
-  min-height: 130px;
-  padding: 17px 14px;
+  width: 145px;
+  min-width: 145px;
+  min-height: 115px;
+  padding: 13px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -133,42 +187,64 @@
 
 .overallScoreCard > span:first-child {
   color: #64748b;
-  font-size: 12px;
+  font-size: 11px;
+  text-align: center;
 }
 
 .scoreValue {
   margin: 7px 0 3px;
   color: #2861dc;
-  font-size: 36px;
+  font-size: 32px;
   font-weight: 700;
   line-height: 1.2;
 }
 
 .scoreValue small {
   color: #64748b;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
 }
 
 .scoreStatus {
   margin-top: 4px;
   color: #13845e;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
+  text-align: center;
 }
 
-/* Main results grid */
+/* Overall Feedback */
 
-.resultsGrid {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 18px;
-  margin-top: 20px;
+.feedbackSummary {
+  padding: 18px 20px;
+  border: 1px solid #e8ebef;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.025);
 }
+
+.feedbackSummary h2 {
+  margin: 0 0 9px;
+  color: #172033;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.feedbackSummary p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Topic-wise Performance */
 
 .topicCard,
 .feedbackCard,
-.learningCard {
+.learningCard,
+.sessionCard,
+.transcriptCard {
   border: 1px solid #e8ebef;
   border-radius: 11px;
   background: #ffffff;
@@ -176,7 +252,7 @@
 }
 
 .topicCard {
-  padding: 21px 22px;
+  padding: 19px 20px;
 }
 
 .cardHeading {
@@ -184,7 +260,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 16px;
+  padding-bottom: 13px;
   border-bottom: 1px solid #edf0f3;
 }
 
@@ -193,7 +269,7 @@
 .learningTitle h2 {
   margin: 0;
   color: #172033;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 650;
 }
 
@@ -201,25 +277,29 @@
 .learningTitle p {
   margin: 5px 0 0;
   color: #788394;
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .topicCount {
-  padding: 6px 11px;
+  padding: 6px 10px;
   border: 1px solid #e7ebf0;
   border-radius: 20px;
   color: #64748b;
   background: #f8fafc;
-  font-size: 12px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
 .topicList {
   display: flex;
   flex-direction: column;
-  gap: 19px;
-  padding-top: 18px;
+  gap: 17px;
+  padding-top: 16px;
+}
+
+.topicItem {
+  min-width: 0;
 }
 
 .topicInfo {
@@ -227,13 +307,17 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
   color: #334155;
-  font-size: 15px;
+  font-size: 13px;
+}
+
+.topicInfo span {
+  overflow-wrap: anywhere;
 }
 
 .topicInfo strong {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -248,7 +332,7 @@
 
 .progressTrack {
   width: 100%;
-  height: 8px;
+  height: 7px;
   overflow: hidden;
   border-radius: 20px;
   background: #f0f2f5;
@@ -265,16 +349,23 @@
   background: #df8500;
 }
 
-/* Strengths and improvements */
+.topicFeedback {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Strengths and Improvements */
 
 .feedbackColumn {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .feedbackCard {
-  padding: 21px 22px;
+  padding: 18px 20px;
 }
 
 .feedbackHeading {
@@ -290,6 +381,7 @@
   justify-content: center;
   width: 29px;
   height: 29px;
+  flex-shrink: 0;
   border-radius: 7px;
   font-size: 15px;
 }
@@ -307,9 +399,9 @@
 .feedbackList {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 11px;
   padding: 0;
-  margin: 17px 0 0;
+  margin: 15px 0 0;
   list-style: none;
 }
 
@@ -318,87 +410,92 @@
   align-items: flex-start;
   gap: 10px;
   color: #64748b;
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .checkIcon {
+  flex-shrink: 0;
   margin-top: 4px;
   color: #159b79;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .warningArrow {
+  flex-shrink: 0;
   color: #d48a1b;
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
 }
 
-/* Learning path */
+/* Recommended Learning Path */
 
 .learningCard {
-  margin-top: 19px;
-  padding: 21px 22px;
+  padding: 19px 20px;
 }
 
 .learningHeading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  gap: 12px;
 }
 
 .learningTitle {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+  min-width: 0;
 }
 
 .learningIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 31px;
+  height: 31px;
+  flex-shrink: 0;
   border-radius: 8px;
   color: #2861dc;
   background: #edf4ff;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .practiceLabel {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 12px;
+  padding: 7px 10px;
   border: 1px solid #e8edf4;
   border-radius: 7px;
   color: #52637c;
   background: #ffffff;
-  font-size: 12px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
 .recommendationGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 19px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
 }
 
 .recommendationItem {
-  min-height: 49px;
-  padding: 11px 13px;
+  min-height: 45px;
+  padding: 10px 11px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   border: 1px solid #e9edf2;
   border-radius: 7px;
   background: #fbfcfe;
   color: #475569;
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
   box-sizing: border-box;
 }
 
@@ -406,31 +503,259 @@
   display: flex;
   flex-shrink: 0;
   color: #3869d9;
+  font-size: 15px;
+}
+
+/* Right Panel: Recorded Session */
+
+.sessionCard {
+  padding: 17px;
+  min-width: 0;
+}
+
+.sessionCardHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sessionCardHeading > div {
+  min-width: 0;
+}
+
+.sessionCardHeading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #172033;
   font-size: 16px;
+  font-weight: 650;
+}
+
+.sessionCardHeading h2 :global(.anticon) {
+  color: #3860ff;
+}
+
+.sessionCardHeading p {
+  margin: 5px 0 0;
+  color: #788394;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sessionCardHeading :global(.ant-btn) {
+  flex-shrink: 0;
+  padding: 0 7px;
+  font-size: 12px;
+}
+
+.recordingVideo {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  background: #000000;
+  object-fit: contain;
+}
+
+.recordingPlaceholder {
+  min-height: 170px;
+  padding: 22px 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #64748b;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.recordingPlaceholder > :global(.anticon) {
+  font-size: 28px;
+}
+
+.recordingPlaceholder p {
+  margin: 0;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.recordingPlaceholder span {
+  max-width: 300px;
+  color: #788394;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Right Panel: Transcript */
+
+.transcriptCard {
+  padding: 17px;
+  min-width: 0;
+}
+
+.transcriptHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.transcriptHeading h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.transcriptHeading p {
+  margin: 5px 0 0;
+  color: #788394;
+  font-size: 12px;
+}
+
+.transcriptList {
+  display: flex;
+  flex-direction: column;
+}
+
+.transcriptListExpanded {
+  display: flex;
+  flex-direction: column;
+  max-height: 480px;
+  overflow-y: auto;
+  padding-right: 7px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.transcriptListExpanded::-webkit-scrollbar {
+  width: 5px;
+}
+
+.transcriptListExpanded::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.transcriptListExpanded::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #cbd5e1;
+}
+
+.transcriptEntry {
+  min-width: 0;
+  padding: 14px 0;
+  border-top: 1px solid #edf0f3;
+}
+
+.transcriptEntry:first-child {
+  border-top: none;
+}
+
+.questionLabel {
+  display: block;
+  margin-bottom: 8px;
+  color: #315bea;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.answerLabel {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 6px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.transcriptEntry p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.emptyTranscript {
+  margin: 15px 0 0;
+  color: #788394;
+  font-size: 13px;
+}
+
+.transcriptToggle {
+  margin-top: 10px;
+  color: #3860ff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.transcriptToggle:hover {
+  color: #174dc8 !important;
+  background: #f5f8ff !important;
 }
 
 /* Footer */
 
 .footer {
-  padding: 28px 0 6px;
+  padding: 24px 0 5px;
   color: #94a3b8;
   font-size: 12px;
   text-align: center;
 }
 
-/* Responsive layout */
+/* Responsive Layout */
 
-@media (max-width: 1050px) {
+@media (max-width: 1200px) {
   .content {
-    padding: 22px 24px;
+    padding: 20px 22px 28px;
   }
 
-  .resultsGrid {
-    grid-template-columns: 1fr 0.9fr;
+  .resultsLayout {
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 0.85fr);
+    gap: 16px;
+  }
+
+  .summaryBanner {
+    padding: 20px;
   }
 
   .summaryContent h1 {
-    font-size: 24px;
+    font-size: 21px;
+  }
+
+  .overallScoreCard {
+    width: 130px;
+    min-width: 130px;
+  }
+}
+
+@media (max-width: 900px) {
+  .resultsLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .sessionPanel {
+    position: static;
+  }
+
+  .recordingVideo {
+    max-height: 420px;
+  }
+
+  .transcriptListExpanded {
+    max-height: 420px;
   }
 }
 
@@ -450,11 +775,7 @@
 
   .overallScoreCard {
     width: 100%;
-    min-height: 105px;
-  }
-
-  .resultsGrid {
-    grid-template-columns: 1fr;
+    min-height: 100px;
   }
 
   .recommendationGrid {
@@ -469,6 +790,11 @@
   .practiceLabel {
     align-self: flex-start;
   }
+
+  .sessionCard,
+  .transcriptCard {
+    padding: 15px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -476,8 +802,12 @@
     margin-left: 76px;
   }
 
+  .content {
+    padding: 16px 11px;
+  }
+
   .summaryContent h1 {
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .summaryActions {
@@ -486,9 +816,23 @@
 
   .summaryActions :global(.ant-btn) {
     flex: 1;
+    padding: 0 8px;
+    font-size: 11px;
   }
 
   .cardHeading {
     align-items: flex-start;
+  }
+
+  .learningTitle {
+    align-items: flex-start;
+  }
+
+  .sessionCardHeading {
+    align-items: flex-start;
+  }
+
+  .sessionCardHeading :global(.ant-btn) {
+    font-size: 11px;
   }
 }

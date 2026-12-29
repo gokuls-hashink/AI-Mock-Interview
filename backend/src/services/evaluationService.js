@@ -19,7 +19,7 @@ async function generateAndSaveEvaluation(sessionId) {
     return existingEvaluation;
   }
 
-  // Retrieve only this interview's saved answers.
+  // Retrieve this interview session and its saved answers.
   const session = await InterviewSession.findByPk(sessionId, {
     include: [
       {
@@ -40,8 +40,15 @@ async function generateAndSaveEvaluation(sessionId) {
     throw new Error("No saved answers are available for evaluation.");
   }
 
-  // Evaluate this interview's actual transcript.
-  const result = await evaluateInterview(answers);
+  // Identify the interview language.
+  const language = session.interviewType
+    ?.toLowerCase()
+    .includes("java")
+    ? "java"
+    : "python";
+
+  // Evaluate using language-specific criteria.
+  const result = await evaluateInterview(answers, language);
 
   if (
     !result ||

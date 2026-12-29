@@ -24,8 +24,8 @@ function MockInterviewDashboard() {
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const handleStartInterview = () => {
-    navigate("/live-interview");
+  const handleStartInterview = (language = "python") => {
+    navigate(`/live-interview?language=${language}`);
   };
 
   useEffect(() => {
@@ -82,7 +82,7 @@ function MockInterviewDashboard() {
               <Button
                 type="primary"
                 size="large"
-                onClick={handleStartInterview}
+                onClick={() => handleStartInterview("python")}
               >
                 Start Interview <ArrowRightOutlined />
               </Button>
@@ -113,12 +113,29 @@ function MockInterviewDashboard() {
           <section className={styles.section}>
             <div className={styles.sectionHeading}>
               <div>
-                <h2>Recommended Interview</h2>
-                <p>Continue improving your technical knowledge</p>
+                <h2>Recommended Interviews</h2>
+                <p>Choose a programming language to practise with Lumi</p>
               </div>
             </div>
 
-            <InterviewCard onStart={handleStartInterview} />
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                gap: "20px",
+              }}
+            >
+              <InterviewCard
+                language="Python"
+                recommended
+                onStart={() => handleStartInterview("python")}
+              />
+
+              <InterviewCard
+                language="Java"
+                onStart={() => handleStartInterview("java")}
+              />
+            </div>
           </section>
 
           <section className={styles.section}>

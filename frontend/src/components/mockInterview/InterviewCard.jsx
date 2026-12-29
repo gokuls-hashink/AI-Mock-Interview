@@ -9,7 +9,19 @@ import {
 import { Button, Tag } from "antd";
 import styles from "./InterviewCard.module.css";
 
-function InterviewCard({ onStart }) {
+function InterviewCard({
+  language = "Python",
+  onStart,
+  recommended = false,
+}) {
+  const isPython = language.toLowerCase() === "python";
+
+  const title = `${language} Technical Interview`;
+
+  const description = isPython
+    ? "Test your Python programming knowledge with Lumi, your AI technical interviewer. Practice important concepts and improve your technical interview skills."
+    : "Test your Java programming knowledge with Lumi, your AI technical interviewer. Practice core Java concepts, OOP and improve your technical interview skills.";
+
   return (
     <section className={styles.card}>
       <div className={styles.topSection}>
@@ -17,16 +29,12 @@ function InterviewCard({ onStart }) {
           <CodeOutlined />
         </div>
 
-        <Tag color="blue">Recommended</Tag>
+        {recommended && <Tag color="blue">Recommended</Tag>}
       </div>
 
-      <h3 className={styles.title}>Python Technical Interview</h3>
+      <h3 className={styles.title}>{title}</h3>
 
-      <p className={styles.description}>
-        Test your Python programming knowledge with Lumi, your AI technical
-        interviewer. Practice important concepts and improve your technical
-        interview skills.
-      </p>
+      <p className={styles.description}>{description}</p>
 
       <div className={styles.details}>
         <span>
@@ -39,7 +47,9 @@ function InterviewCard({ onStart }) {
       </div>
 
       <div className={styles.footer}>
-        <span className={styles.level}>Beginner to Intermediate</span>
+        <span className={styles.level}>
+          Beginner to Intermediate
+        </span>
 
         <Button type="primary" onClick={onStart}>
           Start Interview <ArrowRightOutlined />
