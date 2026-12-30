@@ -6,6 +6,7 @@ const { sequelize } = require("../config/database");
 const InterviewSession = require("./InterviewSession");
 const InterviewAnswer = require("./InterviewAnswer");
 const InterviewEvaluation = require("./InterviewEvaluation");
+const InterviewConfiguration = require("./InterviewConfiguration");
 
 // Interview session -> answers
 InterviewSession.hasMany(InterviewAnswer, {
@@ -52,4 +53,5 @@ module.exports = {
   InterviewSession,
   InterviewAnswer,
   InterviewEvaluation,
+  InterviewConfiguration,
 };

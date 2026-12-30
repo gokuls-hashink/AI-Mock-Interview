@@ -3,7 +3,7 @@ const { frontendUrl } = require("./env");
 
 const corsOptions = {
   origin: frontendUrl,
-  methods: ["GET", "POST", "PATCH", "DELETE"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 };
 
